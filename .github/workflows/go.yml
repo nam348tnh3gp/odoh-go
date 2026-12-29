@@ -55,13 +55,6 @@ jobs:
           name: coverage
           path: coverage.out
 
-      - name: Fuzz (short)
-        run: |
-          go test -run='^$' -fuzz=FuzzUnmarshalDNSMessage -fuzztime=10s . || true
-          go test -run='^$' -fuzz=FuzzUnmarshalMessageBody -fuzztime=10s . || true
-          go test -run='^$' -fuzz=FuzzUnmarshalConfigs -fuzztime=10s . || true
-          go test -run='^$' -fuzz=FuzzDecodeLengthPrefixedSlice -fuzztime=10s . || true
-
       - name: Update coverage in README
         if: success() && github.event_name == 'push' && github.ref == 'refs/heads/master' && github.actor != 'github-actions[bot]'
         env:
@@ -108,3 +101,17 @@ jobs:
           git add README.md
           git commit -m "docs: update coverage from CI"
           git push
+
+      - name: Benchmarks
+        run: go test -run='^$' -bench=. -benchmem .
+
+      # Kept last so a failure here does not skip the steps above.
+      - name: Fuzz (short)
+        run: |
+          status=0
+          for f in $(go test -list='^Fuzz' . | grep '^Fuzz'); do
+            echo "::group::$f"
+            go test -run='^$' -fuzz="^${f}\$" -fuzztime=10s . || status=1
+            echo "::endgroup::"
+          done
+          exit $status
