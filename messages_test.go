@@ -173,3 +173,26 @@ func TestObliviousDoHMessage_Unmarshal(t *testing.T) {
 		t.Fatalf("Failed to unmarshal the Encrypted Message Correctly.")
 	}
 }
+
+func TestUnmarshalDNSMessageRejectsTrailingBytes(t *testing.T) {
+	for _, test := range []struct {
+		name        string
+		messageType ObliviousMessageType
+	}{
+		{name: "query", messageType: QueryType},
+		{name: "response", messageType: ResponseType},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			message := ObliviousDNSMessage{
+				MessageType:      test.messageType,
+				KeyID:            []byte("key-id"),
+				EncryptedMessage: []byte("ciphertext"),
+			}
+			encoded := append(message.Marshal(), 0xFF)
+
+			if _, err := UnmarshalDNSMessage(encoded); err == nil {
+				t.Fatal("expected trailing bytes to be rejected")
+			}
+		})
+	}
+}

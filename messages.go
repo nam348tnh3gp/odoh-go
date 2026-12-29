@@ -171,9 +171,12 @@ func UnmarshalDNSMessage(data []byte) (ObliviousDNSMessage, error) {
 	if 1+messageOffset > len(data) {
 		return ObliviousDNSMessage{}, fmt.Errorf("Invalid data length: %d", len(data))
 	}
-	encryptedMessage, _, err := decodeLengthPrefixedSlice(data[1+messageOffset:])
+	encryptedMessage, encryptedMessageOffset, err := decodeLengthPrefixedSlice(data[1+messageOffset:])
 	if err != nil {
 		return ObliviousDNSMessage{}, err
+	}
+	if 1+messageOffset+encryptedMessageOffset != len(data) {
+		return ObliviousDNSMessage{}, fmt.Errorf("Invalid data length: %d", len(data))
 	}
 
 	return ObliviousDNSMessage{
