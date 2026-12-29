@@ -120,3 +120,37 @@ func TestQueryCannotBeDecryptedWithAnotherKey(t *testing.T) {
 		t.Fatal("query encrypted for one key was decrypted by another key")
 	}
 }
+
+func TestDecryptQueryRejectsUnknownKeyID(t *testing.T) {
+	kp, err := CreateDefaultKeyPair()
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	encryptedQuery, _, err := kp.Config.Contents.EncryptQuery(
+		CreateObliviousDNSQuery([]byte("dns-query"), 0),
+	)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	wrongKeyID := bytes.Clone(encryptedQuery.KeyID)
+	wrongKeyID[0] ^= 0x01
+
+	for _, test := range []struct {
+		name  string
+		keyID []byte
+	}{
+		{name: "modified same-length key ID", keyID: wrongKeyID},
+		{name: "wrong-length key ID", keyID: []byte("bogus")},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			message := encryptedQuery
+			message.KeyID = test.keyID
+
+			if _, _, err := kp.DecryptQuery(message); err == nil {
+				t.Fatal("query with unknown key ID was accepted")
+			}
+		})
+	}
+}

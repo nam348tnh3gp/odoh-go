@@ -27,6 +27,7 @@
 package odoh
 
 import (
+	"bytes"
 	"crypto/cipher"
 	"crypto/rand"
 	"crypto/subtle"
@@ -593,6 +594,9 @@ func validateMessagePadding(padding []byte) bool {
 func (privateKey ObliviousDoHKeyPair) DecryptQuery(message ObliviousDNSMessage) (*ObliviousDNSQuery, ResponseContext, error) {
 	if message.MessageType != QueryType {
 		return nil, ResponseContext{}, errors.New("message is not a query")
+	}
+	if !bytes.Equal(message.KeyID, privateKey.Config.Contents.KeyID()) {
+		return nil, ResponseContext{}, errors.New("unknown key id")
 	}
 
 	suite, err := newSuite(privateKey.Config.Contents.KemID, privateKey.Config.Contents.KdfID, privateKey.Config.Contents.AeadID)
