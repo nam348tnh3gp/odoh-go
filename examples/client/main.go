@@ -15,7 +15,7 @@ import (
 )
 
 func main() {
-	proxyURL := flag.String("proxy", "https://odoh-proxy.example.com/dns-query", "ODoH proxy URL")
+	proxyURL := flag.String("proxy", "http://localhost:8080/dns-query", "ODoH proxy URL")
 	domain := flag.String("domain", "example.com", "domain to query")
 	qtype := flag.String("type", "A", "DNS query type")
 	insecure := flag.Bool("insecure", false, "skip TLS verify")
