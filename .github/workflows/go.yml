@@ -10,6 +10,9 @@ on:
 permissions:
   contents: write
 
+env:
+  ODOH_TEST_VECTORS_IN: test-vectors.json
+
 jobs:
   test:
     name: Test
