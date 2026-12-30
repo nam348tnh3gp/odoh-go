@@ -2,6 +2,7 @@
 
 [![Go](https://github.com/nam348tnh3gp/odoh-go/actions/workflows/go.yml/badge.svg)](https://github.com/nam348tnh3gp/odoh-go/actions/workflows/go.yml)
 ![coverage](https://img.shields.io/badge/coverage-92.8%25-brightgreen)
+[![Go Reference](https://pkg.go.dev/badge/github.com/nam348tnh3gp/odoh-go.svg)](https://pkg.go.dev/github.com/nam348tnh3gp/odoh-go)
 
 This is a fork of [`cloudflare/odoh-go`](https://github.com/cloudflare/odoh-go)
 that uses [`github.com/jedisct1/go-hpke-compact`](https://github.com/jedisct1/go-hpke-compact)
